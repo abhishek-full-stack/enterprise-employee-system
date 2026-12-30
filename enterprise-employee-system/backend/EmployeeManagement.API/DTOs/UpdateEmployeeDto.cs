@@ -1,11 +1,11 @@
-using System;
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 
 namespace EmployeeManagement.API.DTOs
 {
     public class UpdateEmployeeDto
     {
-        [Required]
+        [Range(1, int.MaxValue)]
         public int Id { get; set; }
 
         [Required]
@@ -25,7 +25,7 @@ namespace EmployeeManagement.API.DTOs
         [MaxLength(100)]
         public string Department { get; set; } = string.Empty;
 
-        [Required]
+        [JsonRequired]
         [Range(0, 99999999)]
         public decimal Salary { get; set; }
 

@@ -28,18 +28,21 @@ namespace EmployeeManagement.API.Services
             return employee is null ? null : MapToDto(employee);
         }
 
+        private static void Validate(DateTime dateOfJoining, decimal salary)
+        {
+            if (dateOfJoining > System.DateTime.UtcNow)
+                throw new EmployeeValidationException(nameof(CreateEmployeeDto.DateOfJoining), "DateOfJoining cannot be in the future.");
+
+            if (salary < 0)
+                throw new EmployeeValidationException(nameof(CreateEmployeeDto.Salary), "Salary must be non-negative.");
+        }
+
         public async Task<EmployeeDto> CreateAsync(CreateEmployeeDto dto)
         {
-            // Business validations
-            if (dto.DateOfJoining > System.DateTime.UtcNow)
-                throw new ArgumentException("DateOfJoining cannot be in the future.");
-
-            if (dto.Salary < 0)
-                throw new ArgumentException("Salary must be non-negative.");
-
+            Validate(dto.DateOfJoining, dto.Salary);
             var existingByEmail = await _repository.GetByEmailAsync(dto.Email);
             if (existingByEmail is not null)
-                throw new ArgumentException("An employee with the provided email already exists.");
+                throw new EmployeeValidationException(nameof(dto.Email), "An employee with the provided email already exists.");
 
             var employee = new Employee
             {
@@ -59,22 +62,16 @@ namespace EmployeeManagement.API.Services
 
         public async Task<bool> UpdateAsync(UpdateEmployeeDto dto)
         {
+            Validate(dto.DateOfJoining, dto.Salary);
             var existing = await _repository.GetByIdAsync(dto.Id);
             if (existing is null)
                 return false;
-
-            // Business validations
-            if (dto.DateOfJoining > System.DateTime.UtcNow)
-                throw new ArgumentException("DateOfJoining cannot be in the future.");
-
-            if (dto.Salary < 0)
-                throw new ArgumentException("Salary must be non-negative.");
 
             if (!string.Equals(existing.Email, dto.Email, System.StringComparison.OrdinalIgnoreCase))
             {
                 var otherWithEmail = await _repository.GetByEmailAsync(dto.Email);
                 if (otherWithEmail is not null && otherWithEmail.Id != dto.Id)
-                    throw new ArgumentException("Another employee with the provided email already exists.");
+                    throw new EmployeeValidationException(nameof(dto.Email), "Another employee with the provided email already exists.");
             }
 
             existing.FirstName = dto.FirstName;

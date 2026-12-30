@@ -51,3 +51,11 @@ npm test
 npm run lint
 npm run build
 ```
+
+## Employee API errors
+
+The API returns Problem Details JSON with `type`, `title` and `status`. For a 400 response, inspect `errors` for lists of messages keyed by field or JSON path. A malformed or missing request body may have a request-level error.
+
+Employee IDs must be positive integers. For updates, the body ID must match the URL. Include salary on create and update, even when it is zero. Include the joining date on create. Future joining dates and duplicate email addresses detected by the service return 400.
+
+A missing employee returns 404. Unexpected failures return 500 without exposing exception messages.
