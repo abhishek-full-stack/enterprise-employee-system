@@ -9,11 +9,21 @@ A personal full-stack portfolio project built with ASP.NET Core, EF Core, SQL Se
 - Global exception handling and OpenAPI documentation in development.
 - Read-only employee directory with search, loading, empty and error states.
 
-Authentication, server-side pagination, employee editing from the UI, and backend automated tests are still planned. The API is for local development only until authentication is implemented. Use synthetic employee data.
+Authentication, server-side pagination and employee editing from the UI are still planned. The API is for local development only until authentication is implemented. Use synthetic employee data.
 
 ## Run locally
 
 Install the .NET 10 SDK, Node.js 22.18+ or 24+, and a development SQL Server instance.
+
+### Backend tests
+
+Run the xUnit suite from the repository root with the .NET 10 SDK. No database setup is needed.
+
+```bash
+dotnet test enterprise-employee-system/backend/EmployeeManagement.API/EmployeeManagement.API.sln
+```
+
+Service tests check validation and updates. HTTP tests run the API in process with ASP.NET Core's test server and check request binding, Problem Details and employee creation. Each test uses a fresh substitute for `IEmployeeRepository` with synthetic data. SQL Server queries, migrations and database constraints remain untested.
 
 ### API
 
