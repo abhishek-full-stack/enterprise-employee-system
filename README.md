@@ -23,7 +23,21 @@ Run the xUnit suite from the repository root with the .NET 10 SDK. No database s
 dotnet test enterprise-employee-system/backend/EmployeeManagement.API/EmployeeManagement.API.sln
 ```
 
-Service tests check validation and updates. HTTP tests run the API in process with ASP.NET Core's test server and check request binding, Problem Details and employee creation. Each test uses a fresh substitute for `IEmployeeRepository` with synthetic data. SQL Server queries, migrations and database constraints remain untested.
+Service tests check validation and updates. HTTP tests run the API in process with ASP.NET Core's test server and check request binding, Problem Details and employee creation. These tests use synthetic data and repository substitutes. The default run skips the three SQL Server tests.
+
+### SQL Server integration tests
+
+From the repository root, run the following command with Bash, OpenSSL, the .NET 10 SDK and a local Docker engine for Linux x86-64 containers. Running the script accepts the SQL Server Developer edition EULA for this disposable test instance.
+
+```bash
+bash enterprise-employee-system/backend/run-sql-tests.sh
+```
+
+The script uses the official SQL Server 2022 image, a random password, a loopback port and a new volume. It removes the container and volume on exit. It does not read the application's database credentials for these tests.
+
+The tests apply the EF migrations, exercise CRUD across fresh contexts and check the unique email index with case variants under `SQL_Latin1_General_CP1_CI_AS`. Two HTTP requests wait at the save boundary after both email checks pass. The expected result is one 201, one 400 with an Email validation error and one stored employee. The script recreates the container with the same volume and checks that employee again.
+
+The duplicate-write handler recognizes the English SQL Server 2601 message for `dbo.Employees` and `IX_Employees_Email`. Other persistence failures follow the generic error path. A skipped suite or failed image pull provides no SQL Server verification.
 
 ### API
 

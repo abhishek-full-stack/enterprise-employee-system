@@ -1,3 +1,5 @@
+using EmployeeManagement.API.Services;
+using Microsoft.Data.SqlClient;
 using EmployeeManagement.API.Data;
 using EmployeeManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +41,7 @@ namespace EmployeeManagement.API.Repositories
         public async Task<Employee> AddAsync(Employee employee)
         {
             await _context.Employees.AddAsync(employee);
-            await _context.SaveChangesAsync();
+            await SaveEmployeeAsync();
 
             return employee;
         }
@@ -47,8 +49,27 @@ namespace EmployeeManagement.API.Repositories
         public async Task UpdateAsync(Employee employee)
         {
             _context.Employees.Update(employee);
-            await _context.SaveChangesAsync();
+            await SaveEmployeeAsync();
         }
+
+        private async Task SaveEmployeeAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException sql &&
+                IsDuplicateEmail(sql.Number, sql.Message))
+            {
+                throw new EmployeeValidationException(nameof(Employee.Email),
+                    "An employee with the provided email already exists.");
+            }
+        }
+
+        internal static bool IsDuplicateEmail(int number, string message) =>
+            number == 2601 && message.StartsWith(
+                "Cannot insert duplicate key row in object 'dbo.Employees' with unique index 'IX_Employees_Email'.",
+                StringComparison.Ordinal);
 
         public async Task DeleteAsync(Employee employee)
         {
